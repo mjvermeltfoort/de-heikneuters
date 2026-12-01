@@ -1,11 +1,16 @@
 ---
 import BaseLayout from '../layouts/BaseLayout.astro';
 import { withBase } from '../lib/site';
+
+const videos = [
+  { id: 'v3ZUYQdCvg8', title: 'Felicitaties' },
+  { id: 'UIzGXt3DiME', title: 'Felicitaties – toiletversie' },
+];
 ---
 
 <BaseLayout
   title="Heikneuters 66 jaar | C.V. de Heikneuters"
-  description="De Heikneuters zijn 66 jaar jong – en dà witte! Vier ons jubileum mee op zaterdag 21 november 2026."
+  description="Kijk terug op het 66-jarige jubileumfeest van C.V. de Heikneuters op 21 november 2026 in De Beckart in Nijnsel."
   current="jubileum"
   socialImage="/assets/heikneuters-66-jaar.webp"
 >
@@ -17,68 +22,77 @@ import { withBase } from '../lib/site';
         <div class="jubilee-page__copy">
           <p class="lead"><strong>Alaaf!</strong></p>
           <p class="body-copy">
-            C.V. de Heikneuters bestaan 66 jaar… en dat laten we natuurlijk niet ongemerkt voorbijgaan!
-            Graag nodigen wij jullie uit om samen met ons dit bijzondere jubileum te vieren.
+            C.V. de Heikneuters bestaan dit carnavalsseizoen 66 jaar… en de start daarvan
+            hebben we niet ongemerkt voorbij laten gaan met ons jubileumfeest op zaterdag
+            21 november 2026 in De Beckart in Nijnsel.
           </p>
-          <ul class="jubilee-page__details" role="list">
-            <li><strong>Datum</strong> <time datetime="2026-11-21">Zaterdag 21 november 2026</time></li>
-            <li><strong>Aanvang</strong> <time datetime="19:30">19.30 uur</time></li>
-            <li><strong>Locatie</strong> De Beckart in Nijnsel</li>
-          </ul>
           <p class="body-copy">
-            Verwacht geen traditionele receptie waarbij wij de hele avond handjes staan te schudden.
-            Dit jubileum vieren we op z’n Heikneuters: ontspannen, gezellig en vooral met veel ruimte om samen feest te maken.
+            Het was geen traditionele receptie met veel handjes schudden. Nee, we hebben
+            het op z’n Heikneuters gevierd: ontspannen, gezellig en met onze vrienden.
+            De felicitaties zijn hier terug te kijken:
           </p>
 
-          <h2 class="content-subtitle">Hoe ziet de avond eruit?</h2>
-          <p class="body-copy">
-            Tijdens het eerste deel van de avond tonen we videoboodschappen van bevriende carnavalsvierders,
-            oud-leden en andere betrokkenen die C.V. de Heikneuters een warm hart toedragen.
-          </p>
-          <p class="body-copy">
-            Daarnaast heffen we samen het glas op 66 jaar C.V. de Heikneuters met onze speciaal voor dit jubileum
-            gemaakte bessenjenever: Heineutje 66.
-          </p>
-          <p class="body-copy">
-            Daarna gaat het gas erop en zorgt de band voor een avond vol feest, gezelligheid en muziek.
-          </p>
-
-          <h2 class="content-subtitle">Kleding</h2>
-          <p class="body-copy">
-            Carnavalskleding mag, maar is zeker geen must. Kom vooral zoals jij je prettig voelt.
-            Een kleuraccent of herkenbaar attribuut van jullie vereniging waarderen we enorm.
-            Verschijn je liever in vol ornaat? Dan vinden we dat natuurlijk ook prachtig.
-          </p>
-
-          <h2 class="content-subtitle">Ballon op tafel = wij komen buurten <span aria-hidden="true">🎈</span></h2>
-          <p class="body-copy">
-            Geen receptierij, geen verplichte handjes en geen stijve toestanden. Willen jullie toch graag dat we
-            persoonlijk langskomen om jullie te bedanken voor jullie komst en de felicitaties in ontvangst te nemen?
-            Vraag dan vooraf een jubileumballon aan.
-          </p>
-          <p class="body-copy">
-            Deze ballon ontvangen jullie bij binnenkomst. Zolang de ballon bij jullie tafel staat, weten wij dat een
-            bezoekje van ons bestuur op prijs wordt gesteld. Na de felicitaties laten we het officiële moment achter ons
-            en gaan we samen verder met waar we voor gekomen zijn: het vieren van 66 jaar C.V. de Heikneuters!
-          </p>
-          <p class="body-copy">
-            Een jubileumballon aanvragen kan tot <strong><time datetime="2026-11-18T11:11">18 november 2026 om 11.11 uur</time></strong>
-            via <a href="mailto:feestavond@de-heikneuters.nl">feestavond@de-heikneuters.nl</a>.
+          <div class="jubilee-videos">
+            {videos.map(({ id, title }) => (
+              <div class="jubilee-video">
+                <h2 class="content-subtitle">{title}</h2>
+                <div class="featured-video jubilee-video__player" data-jubilee-video>
+                  <button class="jubilee-video__load" type="button" hidden aria-label={`Bekijk ${title}`}>
+                    <span aria-hidden="true">▶</span>
+                    Bekijk video
+                  </button>
+                  <template>
+                    <iframe
+                      src={`https://www.youtube-nocookie.com/embed/${id}?autoplay=1`}
+                      title={title}
+                      referrerpolicy="strict-origin-when-cross-origin"
+                      allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share"
+                      allowfullscreen
+                    ></iframe>
+                  </template>
+                </div>
+                <p class="jubilee-video__link">
+                  <a href={`https://youtu.be/${id}`} target="_blank" rel="noopener noreferrer">
+                    Bekijk {title.toLowerCase()} op YouTube
+                  </a>
+                </p>
+              </div>
+            ))}
+          </div>
+          <p class="body-copy jubilee-video__notice">
+            Bij het afspelen van een video maak je verbinding met YouTube.
           </p>
 
-          <h2 class="content-subtitle">Wil je nog iets bijdragen?</h2>
           <p class="body-copy">
-            Heb je een mooie herinnering, een leuke anekdote of wil je graag kort het woord nemen tijdens de avond?
-            Laat het ons weten. We denken graag mee over een passend moment.
+            Gezamenlijk werd de avond geopend met een proost van ons Heineutje. Met de te
+            gekke liveband First Class Flamingos en vette sets van Deejaymikee was het één groot
+            feest. Het Heikneuterlied, uitgebracht op 11-11-2026, kon natuurlijk niet ontbreken.
           </p>
-          <p class="body-copy">
-            Voor vragen, ideeën, podiumtijd of andere feestelijke ingevingen kun je contact opnemen via
-            <a href="mailto:feestavond@de-heikneuters.nl">feestavond@de-heikneuters.nl</a>.
-          </p>
-          <p class="body-copy">
-            We kijken ernaar uit om samen met jullie te proosten op 66 jaar C.V. de Heikneuters en er een
-            onvergetelijke avond van te maken.
-          </p>
+          <!-- Spotify-link toevoegen zodra deze beschikbaar is. -->
+          <div class="jubilee-video jubilee-video--after">
+            <h2 class="content-subtitle">Kijk hier onze aftermovie terug:</h2>
+            <div class="featured-video jubilee-video__player jubilee-video__player--short" data-jubilee-video>
+              <button class="jubilee-video__load" type="button" hidden aria-label="Bekijk de aftermovie">
+                <span aria-hidden="true">▶</span>
+                Bekijk aftermovie
+              </button>
+              <template>
+                <iframe
+                  src="https://www.youtube-nocookie.com/embed/soDeKqfQAz4?autoplay=1"
+                  title="Aftermovie jubileumfeest 66 jaar C.V. de Heikneuters"
+                  referrerpolicy="strict-origin-when-cross-origin"
+                  allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share"
+                  allowfullscreen
+                ></iframe>
+              </template>
+            </div>
+            <p class="jubilee-video__link">
+              <a href="https://youtube.com/shorts/soDeKqfQAz4" target="_blank" rel="noopener noreferrer">
+                Bekijk de aftermovie op YouTube
+              </a>
+            </p>
+          </div>
+          <p class="lead"><strong>Iedereen bedankt!!</strong></p>
         </div>
 
         <figure class="jubilee-page__poster">
@@ -155,19 +169,67 @@ import { withBase } from '../lib/site';
     overflow-wrap: anywhere;
   }
 
-  .jubilee-page__details {
-    margin: 0 0 24px;
-    padding: 12px 16px;
-    border-radius: 8px;
-    background: var(--soft);
-    line-height: 1.72;
-    list-style: none;
+  .jubilee-videos {
+    display: grid;
+    gap: 20px;
+    margin-bottom: 12px;
   }
 
-  .jubilee-page__details li {
-    display: grid;
-    grid-template-columns: 4.5em 1fr;
-    gap: 8px;
+  .jubilee-video .content-subtitle {
+    margin-bottom: 10px;
+  }
+
+  .jubilee-video__player {
+    margin-top: 0;
+  }
+
+  .jubilee-video__player:not(:has(iframe)):not(:has(button:not([hidden]))) {
+    display: none;
+  }
+
+  .jubilee-video__load {
+    width: 100%;
+    aspect-ratio: 16 / 9;
+    border: 0;
+    background: var(--blue-dark);
+    color: #fff;
+    font: inherit;
+    font-weight: 700;
+    cursor: pointer;
+  }
+
+  .jubilee-video--after {
+    margin-bottom: 24px;
+  }
+
+  .jubilee-video__player--short {
+    max-width: 340px;
+    margin-inline: auto;
+  }
+
+  .jubilee-video__player--short .jubilee-video__load,
+  .jubilee-video__player--short iframe {
+    aspect-ratio: 9 / 16;
+  }
+
+  .jubilee-video__load:focus-visible {
+    outline: 3px solid #fff;
+    outline-offset: -6px;
+  }
+
+  .jubilee-video__load span {
+    display: block;
+    font-size: 2rem;
+    margin-bottom: 8px;
+  }
+
+  .jubilee-video__link,
+  .jubilee-video__notice {
+    font-size: .9rem;
+  }
+
+  .jubilee-video__link {
+    margin: 8px 0 0;
   }
 
   @media (max-width: 760px) {
@@ -184,3 +246,18 @@ import { withBase } from '../lib/site';
     }
   }
 </style>
+
+<script>
+  document.querySelectorAll<HTMLElement>('[data-jubilee-video]').forEach((player) => {
+    const button = player.querySelector<HTMLButtonElement>('button');
+    const template = player.querySelector<HTMLTemplateElement>('template');
+    if (!button || !template) return;
+
+    button.hidden = false;
+    button.addEventListener('click', () => {
+      const frame = template.content.cloneNode(true) as DocumentFragment;
+      player.replaceChildren(frame);
+      player.querySelector('iframe')?.focus();
+    });
+  });
+</script>
