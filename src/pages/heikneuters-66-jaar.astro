@@ -68,7 +68,30 @@ const videos = [
             gekke liveband First Class Flamingos en vette sets van Deejaymikee was het één groot
             feest. Het Heikneuterlied, uitgebracht op 11-11-2026, kon natuurlijk niet ontbreken.
           </p>
-          <!-- Spotify-link en aftermovie toevoegen zodra de definitieve links beschikbaar zijn. -->
+          <!-- Spotify-link toevoegen zodra deze beschikbaar is. -->
+          <div class="jubilee-video jubilee-video--after">
+            <h2 class="content-subtitle">Kijk hier onze aftermovie terug:</h2>
+            <div class="featured-video jubilee-video__player jubilee-video__player--short" data-jubilee-video>
+              <button class="jubilee-video__load" type="button" hidden aria-label="Bekijk de aftermovie">
+                <span aria-hidden="true">▶</span>
+                Bekijk aftermovie
+              </button>
+              <template>
+                <iframe
+                  src="https://www.youtube-nocookie.com/embed/soDeKqfQAz4?autoplay=1"
+                  title="Aftermovie jubileumfeest 66 jaar C.V. de Heikneuters"
+                  referrerpolicy="strict-origin-when-cross-origin"
+                  allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share"
+                  allowfullscreen
+                ></iframe>
+              </template>
+            </div>
+            <p class="jubilee-video__link">
+              <a href="https://youtube.com/shorts/soDeKqfQAz4" target="_blank" rel="noopener noreferrer">
+                Bekijk de aftermovie op YouTube
+              </a>
+            </p>
+          </div>
           <p class="lead"><strong>Iedereen bedankt!!</strong></p>
         </div>
 
@@ -173,6 +196,20 @@ const videos = [
     font: inherit;
     font-weight: 700;
     cursor: pointer;
+  }
+
+  .jubilee-video--after {
+    margin-bottom: 24px;
+  }
+
+  .jubilee-video__player--short {
+    max-width: 340px;
+    margin-inline: auto;
+  }
+
+  .jubilee-video__player--short .jubilee-video__load,
+  .jubilee-video__player--short iframe {
+    aspect-ratio: 9 / 16;
   }
 
   .jubilee-video__load:focus-visible {
