@@ -49,6 +49,22 @@ button:disabled { opacity: .6; cursor: wait; }
 :focus-visible { outline: 3px solid #c70f1a; outline-offset: 2px; }
 header button:focus-visible { outline-color: white; }
 #demo { margin: 0; text-align: center; padding: .65rem; background: #fff1ca; color: #624108; font-size: .9rem; }
+.privacy {
+  flex: none;
+  max-height: 40%;
+  overflow: auto;
+  background: white;
+  border-bottom: 1px solid #dde5ef;
+  font-size: .9375rem;
+}
+.privacy summary {
+  padding: .75rem 1rem;
+  color: var(--navy);
+  font-weight: 600;
+  cursor: pointer;
+}
+.privacy summary:focus-visible { outline-offset: -3px; }
+.privacy p { margin: 0 1rem .85rem; }
 #thread { flex: 1; overflow: auto; padding: 1.25rem 1rem; }
 article { display: flex; align-items: flex-start; gap: .55rem; margin-bottom: 1rem; }
 article p {
