@@ -1,0 +1,39 @@
+<!doctype html>
+<html lang="nl">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="robots" content="noindex,nofollow">
+  <title>Carnaval 2027 · C.V. de Heikneuters</title>
+  <link rel="icon" href="./kneut.webp">
+  <link rel="stylesheet" href="./chat.css">
+  <script type="module" src="./chat.js"></script>
+</head>
+<body>
+  <main>
+    <header>
+      <img src="./kneut.webp" alt="" width="68" height="68">
+      <div>
+        <span>C.V. de Heikneuters</span>
+        <h1>Carnaval 2027</h1>
+      </div>
+      <button id="restart" type="button">Opnieuw</button>
+    </header>
+    <p id="demo" hidden>Demo · Je kunt je hier nog niet aanmelden.</p>
+    <section id="thread" role="log" aria-label="Gesprek met Kneut"></section>
+    <footer>
+      <div id="status" role="status"></div>
+      <div id="choices"></div>
+      <form hidden>
+        <textarea rows="1" maxlength="2000" aria-label="Je bericht" placeholder="Typ je bericht…" required></textarea>
+        <button aria-label="Versturen">
+          <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <path d="M12 20V4m-7 7 7-7 7 7"/>
+          </svg>
+        </button>
+      </form>
+    </footer>
+  </main>
+  <noscript>Schakel JavaScript in om met Kneut te chatten.</noscript>
+</body>
+</html>
