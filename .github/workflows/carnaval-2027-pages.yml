@@ -1,0 +1,50 @@
+name: Carnaval 2027 op GitHub Pages
+
+on:
+  push:
+    branches: [main]
+    paths:
+      - 'public/carnaval-2027/**'
+      - '.github/workflows/carnaval-2027-pages.yml'
+  workflow_dispatch:
+
+permissions:
+  contents: read
+  pages: write
+  id-token: write
+
+concurrency:
+  group: github-pages
+  cancel-in-progress: false
+
+jobs:
+  deploy:
+    if: github.ref == 'refs/heads/main'
+    runs-on: ubuntu-latest
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+
+      - uses: actions/configure-pages@v5
+
+      # De chat is al statisch. Publiceer de inhoud direct op de domeinroot.
+      - name: Controleer de chatbestanden
+        working-directory: public/carnaval-2027
+        run: |
+          test -s index.html
+          test -s chat.css
+          test -s kneut.webp
+          node --check chat.js
+          node --check config.js
+
+      - uses: actions/upload-pages-artifact@v4
+        with:
+          path: public/carnaval-2027
+
+      - name: Publiceer op GitHub Pages
+        id: deployment
+        uses: actions/deploy-pages@v4
