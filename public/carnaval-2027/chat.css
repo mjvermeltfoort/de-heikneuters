@@ -182,7 +182,7 @@ footer form button { display: grid; place-items: center; width: 46px; height: 46
 .think-steps i { width: 28px; height: 8px; border-radius: 4px; background: var(--blue); }
 .think-steps i + i { background: #dde5ef; }
 [data-phase="opnieuw"] .think-steps i + i { background: #ed1c24; }
-[data-phase="mislukt"] .think-steps, #think.single .think-steps { display: none; }
+[data-phase="mislukt"] .think-steps { display: none; }
 .think-actions { display: none; align-self: stretch; flex-direction: column; gap: .5rem; }
 [data-phase="mislukt"] .think-actions { display: flex; }
 #think-retry { min-height: 52px; border-radius: .75rem; font-size: 1.125rem; font-weight: 700; }

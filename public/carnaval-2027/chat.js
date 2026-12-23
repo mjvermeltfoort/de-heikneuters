@@ -12,9 +12,8 @@ let busy = false;
 
 // De overlay verschijnt pas na een korte vertraging, zodat hij niet opflitst.
 const thinkDelay = 500;
-// Wachttijd per poging. Bevestigen krijgt langer, want dat proberen we niet automatisch opnieuw.
+// Wachttijd per poging.
 const timeout = 45000;
-const confirmTimeout = 90000;
 const thinkDialog = document.querySelector('#think');
 const thinkRetry = document.querySelector('#think-retry');
 const thinkPhases = {
@@ -141,7 +140,7 @@ async function request(payload) {
     method: 'POST',
     headers,
     body: JSON.stringify(payload),
-    signal: AbortSignal.timeout(payload.action === 'confirm' ? confirmTimeout : timeout)
+    signal: AbortSignal.timeout(timeout)
   });
   if (!response.ok) {
     const problem = await response.json().catch(() => null);
@@ -169,8 +168,6 @@ async function send(action, text = '', requestId = crypto.randomUUID(), retry = 
   const payload = {
     application: 'carnaval-aanmelding', action, requestId, conversationId, messages: context
   };
-  // Bij bevestigen is er maar één poging, dus geen teller.
-  thinkDialog.classList.toggle('single', action === 'confirm');
   // Achter het pincodescherm geen overlay; dat toont zelf "Even controleren…".
   const thinkTimer = setTimeout(() => { if (!pinDialog.open) showThinking('denken'); }, thinkDelay);
   try {
@@ -178,10 +175,10 @@ async function send(action, text = '', requestId = crypto.randomUUID(), retry = 
     try {
       data = await request(payload);
     } catch (error) {
-      if (action === 'confirm' || !isTimeout(error)) throw error;
+      if (!isTimeout(error)) throw error;
       clearTimeout(thinkTimer);
       if (!pinDialog.open) showThinking('opnieuw');
-      // Zelfde requestId, zodat de server de herhaling kan herkennen.
+      // Zelfde requestId en inhoud: de API herhaalt dan het antwoord, zonder dubbel op te slaan.
       data = await request(payload);
     }
     clearTimeout(thinkTimer);
