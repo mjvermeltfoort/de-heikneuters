@@ -80,12 +80,63 @@ article p {
 .me p { margin-left: auto; color: white; background: var(--blue); border-radius: 1.2rem .2rem 1.2rem 1.2rem; }
 footer { background: white; border-top: 1px solid #dde5ef; padding: 1rem 1rem max(1rem, env(safe-area-inset-bottom)); overflow: auto; max-height: 45%; }
 #status:not(:empty) { margin-bottom: .75rem; }
-#choices, form:not([hidden]) { display: flex; flex-wrap: wrap; gap: .6rem; }
+#choices, footer form:not([hidden]) { display: flex; flex-wrap: wrap; gap: .6rem; }
 #choices:not(:empty) + form:not([hidden]) { margin-top: .9rem; }
-form:not([hidden]) { align-items: end; flex-wrap: nowrap; }
+footer form:not([hidden]) { align-items: end; flex-wrap: nowrap; }
 textarea { min-width: 0; flex: 1; font: inherit; border: 1px solid #889ab0; padding: .65rem 1rem; border-radius: 1.4rem; resize: none; max-height: 7rem; }
-form button { display: grid; place-items: center; width: 46px; height: 46px; padding: 0; }
+footer form button { display: grid; place-items: center; width: 46px; height: 46px; padding: 0; }
+#pin {
+  width: 100%;
+  height: 100%;
+  max-width: none;
+  max-height: none;
+  margin: 0;
+  padding: 1rem;
+  border: 0;
+  overflow: auto;
+  color: inherit;
+  background: #072f63e6;
+}
+#pin::backdrop { background: none; }
+#pin-form {
+  display: flex;
+  flex-direction: column;
+  gap: .875rem;
+  max-width: 28.75rem;
+  margin: 80px auto 0;
+  padding: 0 1.25rem 1.375rem;
+  border-radius: 1.25rem;
+  background: white;
+  text-align: center;
+  font-size: 1.0625rem;
+  line-height: 1.4;
+}
+#pin-form img { width: 104px; height: auto; margin: -80px auto 0; }
+#pin-form h2 { margin: 0 0 -.5rem; font-size: 1.75rem; line-height: 1.2; color: var(--navy); }
+#pin-form p { margin: 0; }
+#pin-hint { font-size: 1.125rem; }
+.pin-field { position: relative; }
+.pin-boxes { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 10px; }
+.pin-boxes span {
+  display: grid;
+  place-items: center;
+  height: 64px;
+  border: 1px solid #75869c;
+  border-radius: .75rem;
+  font-size: 2.125rem;
+  font-weight: 700;
+}
+/* Eén echt invoerveld ligt onzichtbaar over de vier vakjes. */
+#pin-input { position: absolute; inset: 0; width: 100%; height: 100%; margin: 0; padding: 0; border: 0; opacity: 0; font-size: 2rem; cursor: text; }
+.pin-boxes .current { border: 3px solid var(--blue); }
+#pin-input:focus-visible + .pin-boxes { outline: 3px solid var(--blue); outline-offset: 4px; border-radius: .75rem; }
+#pin-input[aria-invalid="true"] + .pin-boxes span { border: 3px solid #c70f1a; }
+#pin-error { color: #b01019; font-weight: 600; text-align: left; }
+#pin-error:empty { display: none; }
+#pin-submit { min-height: 60px; border-radius: .75rem; font-size: 1.25rem; font-weight: 700; }
 @media (min-width: 48rem) and (min-height: 36rem) {
+  #pin-form { margin-top: max(130px, 22vh); padding: 0 2rem 1.875rem; }
+  #pin-form img { width: 141px; margin-top: -130px; }
   main { height: min(90dvh, 55rem); border-radius: 1.5rem; box-shadow: 0 16px 70px #072f6321; }
   #thread, footer, header { padding: 1.5rem; }
 }
