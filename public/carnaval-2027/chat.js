@@ -10,7 +10,11 @@ const messages = [];
 let conversationId;
 let busy = false;
 
-// De overlay verschijnt pas na een korte vertraging, zodat hij niet opflitst.
+// Na een bericht of bevestiging blijft Kneut minstens zo lang in beeld, ook als het antwoord er al is.
+// Dat spreidt de volgende verzoeken als meerdere mensen tegelijk bezig zijn.
+const minThinking = 4000;
+let thinkingSince = 0;
+// Bij het starten verschijnt de overlay alleen als het even duurt.
 const thinkDelay = 500;
 // Wachttijd per poging.
 const timeout = 45000;
@@ -118,6 +122,7 @@ function button(label, handler) {
 function showThinking(phase, text) {
   const [title, standard, count] = thinkPhases[phase];
   thinkDialog.dataset.phase = phase;
+  thinkingSince = Date.now();
   if (!thinkDialog.open) thinkDialog.showModal();
   document.querySelector('#think-title').textContent = title;
   document.querySelector('#think-text').textContent = text ?? standard;
@@ -169,7 +174,9 @@ async function send(action, text = '', requestId = crypto.randomUUID(), retry = 
     application: 'carnaval-aanmelding', action, requestId, conversationId, messages: context
   };
   // Achter het pincodescherm geen overlay; dat toont zelf "Even controleren…".
-  const thinkTimer = setTimeout(() => { if (!pinDialog.open) showThinking('denken'); }, thinkDelay);
+  const think = () => { if (!pinDialog.open) showThinking('denken'); };
+  const thinkTimer = action === 'start' ? setTimeout(think, thinkDelay) : undefined;
+  if (action !== 'start') think();
   try {
     let data;
     try {
@@ -182,6 +189,10 @@ async function send(action, text = '', requestId = crypto.randomUUID(), retry = 
       data = await request(payload);
     }
     clearTimeout(thinkTimer);
+    if (action !== 'start' && thinkDialog.open) {
+      const rest = minThinking - (Date.now() - thinkingSince);
+      await new Promise(resolve => setTimeout(resolve, Math.max(0, rest)));
+    }
     hideThinking();
     savePin(pincode);
     closePin();
