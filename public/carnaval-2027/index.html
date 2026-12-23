@@ -6,8 +6,8 @@
   <meta name="robots" content="noindex,nofollow">
   <title>Carnaval 2027 · C.V. de Heikneuters</title>
   <link rel="icon" href="./kneut.webp">
-  <link rel="stylesheet" href="./chat.css?v=2">
-  <script type="module" src="./chat.js?v=3"></script>
+  <link rel="stylesheet" href="./chat.css?v=3">
+  <script type="module" src="./chat.js?v=4"></script>
 </head>
 <body>
   <main>
@@ -52,6 +52,30 @@
       <button id="pin-submit">Verder</button>
       <p>Lukt het niet?<br>Neem contact op met Mark.</p>
     </form>
+  </dialog>
+  <dialog id="think" aria-labelledby="think-title" aria-describedby="think-text">
+    <div class="think-card">
+      <div class="think-art" aria-hidden="true">
+        <svg class="think-ring" viewBox="0 0 240 240">
+          <circle cx="120" cy="120" r="110" fill="none" stroke="#ed1c24" stroke-width="7" stroke-linecap="round" stroke-dasharray="90 255"/>
+          <circle cx="120" cy="10" r="10" fill="#f6b800"/>
+          <circle cx="120" cy="230" r="10" fill="#195aab"/>
+          <rect x="4" y="112" width="16" height="16" rx="3" fill="#1f8a4c"/>
+          <rect x="220" y="112" width="16" height="16" rx="3" fill="#ed1c24"/>
+        </svg>
+        <img class="think-head" src="./kneut.webp" alt="" width="180" height="180">
+        <i class="bubble-1"></i><i class="bubble-2"></i><i class="bubble-3">?</i>
+        <i class="puff-1"></i><i class="puff-2"></i>
+        <i class="zzz-1">z</i><i class="zzz-2">Z</i>
+      </div>
+      <h2 id="think-title"></h2>
+      <p id="think-text" role="status"></p>
+      <p class="think-steps"><i></i><i></i><span></span></p>
+      <div class="think-actions">
+        <button id="think-retry" type="button">Maak Kneut wakker</button>
+        <button id="think-close" type="button">Terug naar het gesprek</button>
+      </div>
+    </div>
   </dialog>
   <noscript>Schakel JavaScript in om met Kneut te chatten.</noscript>
 </body>

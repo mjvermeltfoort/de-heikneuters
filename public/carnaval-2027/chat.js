@@ -10,6 +10,19 @@ const messages = [];
 let conversationId;
 let busy = false;
 
+// De overlay verschijnt pas na een korte vertraging, zodat hij niet opflitst.
+const thinkDelay = 500;
+// Wachttijd per poging. Bevestigen krijgt langer, want dat proberen we niet automatisch opnieuw.
+const timeout = 45000;
+const confirmTimeout = 90000;
+const thinkDialog = document.querySelector('#think');
+const thinkRetry = document.querySelector('#think-retry');
+const thinkPhases = {
+  denken: ['Kneut denkt na…', 'Even geduld, onder die pet wordt hard gewerkt.', 'Poging 1 van 2'],
+  opnieuw: ['Nog een keer!', 'Dat duurde te lang. Kneut doet nu extra zijn best.', 'Poging 2 van 2'],
+  mislukt: ['Kneut is even ingedut', 'Er kwam geen antwoord. Je hoeft je bericht niet opnieuw te typen.', '']
+};
+
 const pinDialog = document.querySelector('#pin');
 const pinForm = document.querySelector('#pin-form');
 const pinInput = document.querySelector('#pin-input');
@@ -103,6 +116,23 @@ function button(label, handler) {
   choices.append(element);
 }
 
+function showThinking(phase, text) {
+  const [title, standard, count] = thinkPhases[phase];
+  thinkDialog.dataset.phase = phase;
+  if (!thinkDialog.open) thinkDialog.showModal();
+  document.querySelector('#think-title').textContent = title;
+  document.querySelector('#think-text').textContent = text ?? standard;
+  document.querySelector('.think-steps span').textContent = count;
+}
+
+function hideThinking() {
+  if (thinkDialog.open) thinkDialog.close();
+}
+
+function isTimeout(error) {
+  return ['TimeoutError', 'AbortError'].includes(error.name) || [408, 504].includes(error.status);
+}
+
 async function request(payload) {
   if (!chatUrl) return demo(payload.action);
   const headers = { 'Content-Type': 'application/json' };
@@ -111,7 +141,7 @@ async function request(payload) {
     method: 'POST',
     headers,
     body: JSON.stringify(payload),
-    signal: AbortSignal.timeout(90000)
+    signal: AbortSignal.timeout(payload.action === 'confirm' ? confirmTimeout : timeout)
   });
   if (!response.ok) {
     const problem = await response.json().catch(() => null);
@@ -136,10 +166,26 @@ async function send(action, text = '', requestId = crypto.randomUUID(), retry = 
   if (text && !retry) bubble('user', text);
   notice.textContent = 'Kneut denkt na…';
   const context = text ? [...messages, { role: 'user', content: text }] : messages;
+  const payload = {
+    application: 'carnaval-aanmelding', action, requestId, conversationId, messages: context
+  };
+  // Bij bevestigen is er maar één poging, dus geen teller.
+  thinkDialog.classList.toggle('single', action === 'confirm');
+  // Achter het pincodescherm geen overlay; dat toont zelf "Even controleren…".
+  const thinkTimer = setTimeout(() => { if (!pinDialog.open) showThinking('denken'); }, thinkDelay);
   try {
-    const data = await request({
-      application: 'carnaval-aanmelding', action, requestId, conversationId, messages: context
-    });
+    let data;
+    try {
+      data = await request(payload);
+    } catch (error) {
+      if (action === 'confirm' || !isTimeout(error)) throw error;
+      clearTimeout(thinkTimer);
+      if (!pinDialog.open) showThinking('opnieuw');
+      // Zelfde requestId, zodat de server de herhaling kan herkennen.
+      data = await request(payload);
+    }
+    clearTimeout(thinkTimer);
+    hideThinking();
     savePin(pincode);
     closePin();
     conversationId = data.conversationId ?? conversationId;
@@ -168,6 +214,8 @@ async function send(action, text = '', requestId = crypto.randomUUID(), retry = 
     if (!form.hidden && matchMedia('(pointer: fine)').matches) input.focus();
     else if (action !== 'start') choices.firstElementChild?.focus();
   } catch (error) {
+    clearTimeout(thinkTimer);
+    if (!isTimeout(error)) hideThinking();
     const again = () => send(action, text, requestId, true);
     if (['INVALID_PINCODE', 'PINCODE_REQUIRED'].includes(error.code)) {
       // Er is niets verwerkt: hetzelfde verzoek gaat door met de nieuwe pincode.
@@ -189,7 +237,14 @@ async function send(action, text = '', requestId = crypto.randomUUID(), retry = 
       ? 'Geen bevestiging ontvangen. Het is onzeker of je aanmelding is opgeslagen.'
       : 'Kneut kon geen antwoord ophalen. Probeer het nog eens.');
     button('Opnieuw proberen', again);
-    choices.firstElementChild.focus();
+    if (isTimeout(error)) {
+      showThinking('mislukt', action === 'confirm' ? notice.textContent
+        : action === 'start' ? 'Er kwam geen antwoord. Probeer het nog eens.' : undefined);
+      thinkRetry.onclick = () => { hideThinking(); again(); };
+      thinkRetry.focus();
+    } else {
+      choices.firstElementChild.focus();
+    }
   } finally {
     busy = false;
     restart.disabled = false;
@@ -197,6 +252,17 @@ async function send(action, text = '', requestId = crypto.randomUUID(), retry = 
     pinSubmit.textContent = 'Verder';
   }
 }
+
+function leaveThinking() {
+  hideThinking();
+  choices.firstElementChild?.focus();
+}
+document.querySelector('#think-close').onclick = leaveThinking;
+// Escape sluit de overlay alleen als Kneut niet meer bezig is.
+thinkDialog.oncancel = event => {
+  event.preventDefault();
+  if (thinkDialog.dataset.phase === 'mislukt') leaveThinking();
+};
 
 restart.onclick = () => {
   if (chatUrl && messages.length && !confirm('Het gesprek wissen en opnieuw beginnen?')) return;
