@@ -17,17 +17,19 @@ const pinBoxes = [...document.querySelectorAll('.pin-boxes span')];
 const pinError = document.querySelector('#pin-error');
 const pinSubmit = document.querySelector('#pin-submit');
 const pinKey = 'carnaval-2027-pincode';
+// Eerdere versie bewaarde de pincode blijvend; ruim die op.
+try { localStorage.removeItem(pinKey); } catch {}
 let pincode = loadPin();
 let afterPin = null; // Verzoek dat wacht op een (juiste) pincode.
 
-// Opslag kan geblokkeerd zijn; de pincode geldt dan alleen voor dit bezoek.
+// Opslag kan geblokkeerd zijn; de pincode geldt dan tot de pagina ververst.
 function loadPin() {
-  try { return localStorage.getItem(pinKey) ?? ''; } catch { return ''; }
+  try { return sessionStorage.getItem(pinKey) ?? ''; } catch { return ''; }
 }
 function savePin(value) {
   try {
-    if (value) localStorage.setItem(pinKey, value);
-    else localStorage.removeItem(pinKey);
+    if (value) sessionStorage.setItem(pinKey, value);
+    else sessionStorage.removeItem(pinKey);
   } catch {}
 }
 
