@@ -134,6 +134,70 @@ footer form button { display: grid; place-items: center; width: 46px; height: 46
 #pin-error { color: #b01019; font-weight: 600; text-align: left; }
 #pin-error:empty { display: none; }
 #pin-submit { min-height: 60px; border-radius: .75rem; font-size: 1.25rem; font-weight: 700; }
+/* Overlay terwijl Kneut nadenkt */
+#think {
+  width: min(100vw - 3rem, 22rem);
+  max-height: calc(100dvh - 2rem);
+  margin: auto;
+  padding: 0;
+  border: 0;
+  border-radius: 1.5rem;
+  color: inherit;
+  text-align: center;
+  overflow: auto;
+}
+#think::backdrop { background: #072f63d1; }
+/* De dialoog zelf krijgt de focus zolang er geen knoppen zijn. */
+#think:focus-visible { outline: none; }
+.think-card { display: flex; flex-direction: column; align-items: center; gap: .875rem; padding: 1.5rem 1.25rem; }
+.think-card h2 { margin: 0; font-size: 1.5rem; line-height: 1.2; color: var(--navy); }
+.think-card p { margin: 0; }
+.think-art { position: relative; flex: none; width: 260px; height: 240px; }
+.think-art > * { position: absolute; display: none; }
+.think-art i { font-style: normal; font-weight: 800; }
+.think-head { display: block; left: 30px; top: 50px; width: 180px; height: 180px; }
+
+[data-phase="denken"] .think-head { transform-origin: 50% 90%; animation: peins 2.4s ease-in-out infinite; }
+[data-phase="denken"] [class^="bubble"] { display: grid; place-items: center; border-radius: 50%; background: var(--blue); color: white; animation: bel 2.4s infinite; }
+.bubble-1 { left: 190px; top: 62px; width: 14px; height: 14px; }
+.bubble-2 { left: 204px; top: 40px; width: 20px; height: 20px; }
+.bubble-3 { left: 196px; top: -4px; width: 46px; height: 46px; font-size: 30px; }
+[data-phase="denken"] .bubble-2 { animation-delay: .25s; }
+[data-phase="denken"] .bubble-3 { animation-delay: .5s; }
+
+[data-phase="opnieuw"] .think-ring { display: block; left: 10px; top: 0; width: 240px; height: 240px; animation: rond 3s linear infinite; }
+[data-phase="opnieuw"] .think-head { left: 50px; top: 52px; width: 160px; height: 160px; transform-origin: 50% 100%; animation: stuiter .9s ease-in-out infinite; }
+[data-phase="opnieuw"] [class^="puff"] { display: block; top: 56px; width: 22px; height: 22px; border-radius: 50%; background: #aac5e6; animation: wolk 1.2s infinite; }
+.puff-1 { left: 62px; --dx: -26px; }
+.puff-2 { left: 174px; --dx: 26px; }
+[data-phase="opnieuw"] .puff-2 { animation-delay: .6s; }
+
+[data-phase="mislukt"] .think-head { top: 30px; transform: rotate(16deg); animation: dut 3.2s ease-in-out infinite; }
+[data-phase="mislukt"] [class^="zzz"] { display: block; color: var(--blue); animation: zzz 2.7s infinite; }
+.zzz-1 { left: 202px; top: 56px; font-size: 24px; }
+.zzz-2 { left: 212px; top: 34px; font-size: 34px; }
+[data-phase="mislukt"] .zzz-2 { animation-delay: .9s; }
+
+.think-steps { display: flex; align-items: center; gap: .625rem; font-size: .875rem; color: #52647d; }
+.think-steps i { width: 28px; height: 8px; border-radius: 4px; background: var(--blue); }
+.think-steps i + i { background: #dde5ef; }
+[data-phase="opnieuw"] .think-steps i + i { background: #ed1c24; }
+[data-phase="mislukt"] .think-steps { display: none; }
+.think-actions { display: none; align-self: stretch; flex-direction: column; gap: .5rem; }
+[data-phase="mislukt"] .think-actions { display: flex; }
+#think-retry { min-height: 52px; border-radius: .75rem; font-size: 1.125rem; font-weight: 700; }
+#think-close { background: transparent; color: var(--blue); }
+#think-close:hover { background: #e6edf7; }
+
+@keyframes peins { 0%, 100% { transform: rotate(-9deg); } 50% { transform: rotate(9deg); } }
+@keyframes bel { 0% { opacity: 0; transform: translateY(12px) scale(.6); } 30%, 75% { opacity: 1; transform: none; } 100% { opacity: 0; transform: translateY(-10px); } }
+@keyframes stuiter { 0%, 100% { transform: translateY(0) scale(1.06, .92); } 45% { transform: translateY(-34px) rotate(-6deg) scale(.96, 1.05); } 70% { transform: translateY(-8px) rotate(8deg); } }
+@keyframes rond { to { transform: rotate(360deg); } }
+@keyframes wolk { 0% { opacity: 0; transform: translate(0, 0) scale(.4); } 35% { opacity: 1; } 100% { opacity: 0; transform: translate(var(--dx), -46px) scale(1.3); } }
+@keyframes dut { 0%, 100% { transform: rotate(14deg) translateY(0); } 50% { transform: rotate(19deg) translateY(6px); } }
+@keyframes zzz { 0% { opacity: 0; transform: translate(0, 10px); } 40% { opacity: 1; } 100% { opacity: 0; transform: translate(18px, -34px); } }
+@media (prefers-reduced-motion: reduce) { .think-art > * { animation: none !important; } }
+
 @media (min-width: 48rem) and (min-height: 36rem) {
   #pin-form { margin-top: max(130px, 22vh); padding: 0 2rem 1.875rem; }
   #pin-form img { width: 141px; margin-top: -130px; }
