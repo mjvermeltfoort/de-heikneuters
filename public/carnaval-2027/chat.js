@@ -4,11 +4,61 @@ const thread = document.querySelector('#thread');
 const choices = document.querySelector('#choices');
 const notice = document.querySelector('#status');
 const restart = document.querySelector('#restart');
-const form = document.querySelector('form');
+const form = document.querySelector('footer form');
 const input = form.querySelector('textarea');
 const messages = [];
 let conversationId;
 let busy = false;
+
+const pinDialog = document.querySelector('#pin');
+const pinForm = document.querySelector('#pin-form');
+const pinInput = document.querySelector('#pin-input');
+const pinBoxes = [...document.querySelectorAll('.pin-boxes span')];
+const pinError = document.querySelector('#pin-error');
+const pinSubmit = document.querySelector('#pin-submit');
+const pinKey = 'carnaval-2027-pincode';
+let pincode = loadPin();
+let afterPin = null; // Verzoek dat wacht op een (juiste) pincode.
+
+// Opslag kan geblokkeerd zijn; de pincode geldt dan alleen voor dit bezoek.
+function loadPin() {
+  try { return localStorage.getItem(pinKey) ?? ''; } catch { return ''; }
+}
+function savePin(value) {
+  try {
+    if (value) localStorage.setItem(pinKey, value);
+    else localStorage.removeItem(pinKey);
+  } catch {}
+}
+
+function drawPin() {
+  pinBoxes.forEach((box, index) => {
+    box.textContent = pinInput.value[index] ?? '';
+    box.className = index === pinInput.value.length ? 'current' : '';
+  });
+}
+
+function showPinError(message, invalid = true) {
+  pinError.textContent = message;
+  if (message && invalid) pinInput.setAttribute('aria-invalid', 'true');
+  else pinInput.removeAttribute('aria-invalid');
+}
+
+function askPin(next, message = '', invalid = true) {
+  afterPin = next;
+  if (!pinDialog.open) {
+    pinInput.value = message ? pincode : '';
+    pinDialog.showModal();
+  }
+  showPinError(message, invalid);
+  drawPin();
+  pinInput.focus();
+}
+
+function closePin() {
+  afterPin = null;
+  if (pinDialog.open) pinDialog.close();
+}
 
 document.querySelector('#demo').hidden = Boolean(chatUrl);
 
@@ -53,13 +103,21 @@ function button(label, handler) {
 
 async function request(payload) {
   if (!chatUrl) return demo(payload.action);
+  const headers = { 'Content-Type': 'application/json' };
+  if (pincode) headers['X-Pincode'] = pincode;
   const response = await fetch(chatUrl, {
     method: 'POST',
-    headers: { 'Content-Type': 'application/json' },
+    headers,
     body: JSON.stringify(payload),
     signal: AbortSignal.timeout(90000)
   });
-  if (!response.ok) throw new Error();
+  if (!response.ok) {
+    const problem = await response.json().catch(() => null);
+    const error = new Error(typeof problem?.message === 'string' ? problem.message.trim() : '');
+    error.status = response.status;
+    error.code = problem?.code;
+    throw error;
+  }
   const data = await response.json();
   if (typeof data?.message !== 'string' || !data.message.trim() ||
       !['active', 'review', 'completed'].includes(data.status) ||
@@ -80,6 +138,8 @@ async function send(action, text = '', requestId = crypto.randomUUID(), retry = 
     const data = await request({
       application: 'carnaval-aanmelding', action, requestId, conversationId, messages: context
     });
+    savePin(pincode);
+    closePin();
     conversationId = data.conversationId ?? conversationId;
     if (text) {
       messages.push(context.at(-1));
@@ -105,15 +165,34 @@ async function send(action, text = '', requestId = crypto.randomUUID(), retry = 
     thread.scrollTop = thread.scrollHeight;
     if (!form.hidden && matchMedia('(pointer: fine)').matches) input.focus();
     else if (action !== 'start') choices.firstElementChild?.focus();
-  } catch {
-    notice.textContent = action === 'confirm'
+  } catch (error) {
+    const again = () => send(action, text, requestId, true);
+    if (['INVALID_PINCODE', 'PINCODE_REQUIRED'].includes(error.code)) {
+      // Er is niets verwerkt: hetzelfde verzoek gaat door met de nieuwe pincode.
+      savePin('');
+      notice.textContent = '';
+      askPin(again, error.message || 'Deze pincode klopt niet. Kijk nog eens naar de hint en probeer het opnieuw.');
+      return;
+    }
+    const limited = error.status === 429
+      ? error.message || 'Je hebt het te vaak geprobeerd. Probeer het later nog eens.'
+      : '';
+    if (limited && pinDialog.open) {
+      notice.textContent = '';
+      askPin(again, limited, false);
+      return;
+    }
+    closePin();
+    notice.textContent = limited || (action === 'confirm'
       ? 'Geen bevestiging ontvangen. Het is onzeker of je aanmelding is opgeslagen.'
-      : 'Kneut kon geen antwoord ophalen. Probeer het nog eens.';
-    button('Opnieuw proberen', () => send(action, text, requestId, true));
+      : 'Kneut kon geen antwoord ophalen. Probeer het nog eens.');
+    button('Opnieuw proberen', again);
     choices.firstElementChild.focus();
   } finally {
     busy = false;
     restart.disabled = false;
+    pinSubmit.disabled = false;
+    pinSubmit.textContent = 'Verder';
   }
 }
 
@@ -139,4 +218,33 @@ form.onsubmit = event => {
   event.preventDefault();
   if (input.value.trim()) send('message', input.value.trim());
 };
-send('start');
+
+pinInput.oninput = () => {
+  let digits = pinInput.value.replace(/\D/g, '');
+  // Na een foute pincode begint het volgende cijfer een nieuwe poging.
+  if (digits.length > 4 && pinInput.hasAttribute('aria-invalid')) digits = digits.slice(4);
+  pinInput.value = digits.slice(0, 4);
+  showPinError('');
+  drawPin();
+};
+pinInput.onfocus = pinInput.onclick = () => pinInput.setSelectionRange(4, 4);
+pinForm.onsubmit = event => {
+  event.preventDefault();
+  if (busy) return;
+  if (pinInput.value.length < 4) {
+    showPinError('Vul alle 4 de cijfers in.', false);
+    pinInput.focus();
+    return;
+  }
+  pincode = pinInput.value;
+  pinSubmit.disabled = true;
+  pinSubmit.textContent = 'Even controleren…';
+  showPinError('');
+  afterPin();
+};
+// Escape of de terugknop mag het pincodescherm niet wegklikken.
+pinDialog.oncancel = event => event.preventDefault();
+pinDialog.onclose = () => { if (afterPin) askPin(afterPin, pinError.textContent, pinInput.hasAttribute('aria-invalid')); };
+
+if (chatUrl && !pincode) askPin(() => send('start'));
+else send('start');

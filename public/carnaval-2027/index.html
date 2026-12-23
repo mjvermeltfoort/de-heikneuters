@@ -6,8 +6,8 @@
   <meta name="robots" content="noindex,nofollow">
   <title>Carnaval 2027 · C.V. de Heikneuters</title>
   <link rel="icon" href="./kneut.webp">
-  <link rel="stylesheet" href="./chat.css">
-  <script type="module" src="./chat.js"></script>
+  <link rel="stylesheet" href="./chat.css?v=2">
+  <script type="module" src="./chat.js?v=2"></script>
 </head>
 <body>
   <main>
@@ -39,6 +39,20 @@
       </form>
     </footer>
   </main>
+  <dialog id="pin" aria-labelledby="pin-title" aria-describedby="pin-hint">
+    <form id="pin-form" novalidate>
+      <img src="./logo-2026.webp" alt="Logo van C.V. de Heikneuters" width="282" height="440">
+      <h2 id="pin-title">Vul de pincode in</h2>
+      <p id="pin-hint"><strong>Hint:</strong> In welk jaar zijn we opgericht? In 2026 werden we 66 jaar!</p>
+      <div class="pin-field">
+        <input id="pin-input" inputmode="numeric" autocomplete="off" enterkeyhint="go" aria-label="Pincode van 4 cijfers" aria-describedby="pin-error">
+        <div class="pin-boxes" aria-hidden="true"><span></span><span></span><span></span><span></span></div>
+      </div>
+      <p id="pin-error" role="alert"></p>
+      <button id="pin-submit">Verder</button>
+      <p>Lukt het niet?<br>Neem contact op met Mark.</p>
+    </form>
+  </dialog>
   <noscript>Schakel JavaScript in om met Kneut te chatten.</noscript>
 </body>
 </html>
